@@ -18,6 +18,7 @@
     <Compile Include="..\..\MissionPlanner.App.Core\Localization\LanguageCatalog.cs" Link="Shared\LanguageCatalog.cs" />
     <Compile Include="..\..\MissionPlanner.App.Core\Localization\ResxHarvest.cs" Link="Shared\ResxHarvest.cs" />
     <Compile Include="..\..\MissionPlanner.App.Core\Localization\UiStringScanner.cs" Link="Shared\UiStringScanner.cs" />
+    <Compile Include="..\..\MissionPlanner.App.Core\Localization\DisplayTextTranslations.cs" Link="Shared\DisplayTextTranslations.cs" />
   </ItemGroup>
 
 </Project>

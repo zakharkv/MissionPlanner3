@@ -74,7 +74,7 @@ public sealed partial class HudOptionsViewModel : PageViewModel, IDialogPage
         foreach (var name in HudOptions.UserItems)
         {
             var f = QuickValueCatalog.Describe(name);
-            Items.Add(new HudUserItem(name, f.Label, f.Unit));
+            Items.Add(new HudUserItem(name, f.Text, f.Unit));
         }
 
         FilterFields();
@@ -110,9 +110,7 @@ public sealed partial class HudOptionsViewModel : PageViewModel, IDialogPage
     private void FilterFields()
     {
         Fields.Clear();
-        foreach (var f in QuickValueCatalog.ListFields().Where(f => Filter.Length == 0 ||
-                                                           f.Name.Contains(Filter, StringComparison.OrdinalIgnoreCase) ||
-                                                           f.Label.Contains(Filter, StringComparison.OrdinalIgnoreCase)).Take(300))
+        foreach (var f in QuickValueCatalog.ListFields().Where(f => Filter.Length == 0 || f.Matches(Filter)).Take(300))
             Fields.Add(f);
     }
 
@@ -121,7 +119,7 @@ public sealed partial class HudOptionsViewModel : PageViewModel, IDialogPage
     {
         if (SelectedField is not { } f || Items.Any(i => i.Name == f.Name) || Items.Count >= 12)
             return;
-        Items.Add(new HudUserItem(f.Name, f.Label, f.Unit));
+        Items.Add(new HudUserItem(f.Name, f.Text, f.Unit));
     }
 
     [RelayCommand]

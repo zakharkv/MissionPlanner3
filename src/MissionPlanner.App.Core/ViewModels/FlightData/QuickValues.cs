@@ -6,10 +6,20 @@ using MissionPlanner.Attributes;
 namespace MissionPlanner.App.Core.ViewModels.FlightData;
 
 /// <summary>A numeric CurrentState property a Quick tile can show.</summary>
+/// <param name="Label">The English label: views translate it ({l:TrBind}), so it follows the language.</param>
 public sealed record QuickField(string Name, string Label, string Unit)
 {
-    /// <summary>"Label (unit)" as shown in the picker.</summary>
-    public string Display => Unit.Length == 0 ? Label : $"{Label} ({Unit})";
+    /// <summary>The label in the current language.</summary>
+    public string Text => L.Tr(Label);
+
+    /// <summary>"Label (unit)" in the current language, as shown in the picker.</summary>
+    public string Display => Unit.Length == 0 ? Text : $"{Text} ({Unit})";
+
+    /// <summary>Case-insensitive match on the label (as shown or in English), unit or property name.</summary>
+    public bool Matches(string filter) =>
+        Display.Contains(filter, StringComparison.OrdinalIgnoreCase) ||
+        Label.Contains(filter, StringComparison.OrdinalIgnoreCase) ||
+        Name.Contains(filter, StringComparison.OrdinalIgnoreCase);
 
     public override string ToString() => Display;
 }
@@ -48,7 +58,7 @@ public static class QuickValueCatalog
 
         list.Sort((a, b) =>
         {
-            var c = string.Compare(a.Label, b.Label, StringComparison.OrdinalIgnoreCase);
+            var c = string.Compare(a.Text, b.Text, StringComparison.CurrentCultureIgnoreCase);
             return c != 0 ? c : string.CompareOrdinal(a.Name, b.Name);
         });
         return list;
@@ -56,7 +66,11 @@ public static class QuickValueCatalog
 
     public static bool IsNumericProperty(string name) => Properties.Value.Any(p => p.Name == name);
 
-    /// <summary>Label and display unit of a property, from its DisplayText ("Altitude (alt)" → Altitude, m).</summary>
+    /// <summary>
+    /// English label and display unit of a property, from its DisplayText ("Altitude (alt)" → Altitude, m).
+    /// The English text is used, not <see cref="DisplayTextAttribute.Text"/>: that one is translated into
+    /// the system's language (L10NU, chosen once at start-up), so it would not follow the app's language.
+    /// </summary>
     public static QuickField Describe(string name)
     {
         var custom = CurrentState.custom_field_names;
@@ -66,11 +80,11 @@ public static class QuickValueCatalog
         string? text = null;
         try
         {
-            text = typeof(CurrentState).GetProperty(name)?.GetCustomAttribute<DisplayTextAttribute>(false)?.Text;
+            text = typeof(CurrentState).GetProperty(name)?.GetCustomAttribute<DisplayTextAttribute>(false)?.EnglishText;
         }
         catch (Exception)
         {
-            // a bad translation must not hide the field
+            // a broken attribute must not hide the field
         }
 
         if (string.IsNullOrWhiteSpace(text))
@@ -290,7 +304,7 @@ internal sealed record QuickDefault(string Name, Func<CurrentState, double> Gett
         new("yaw", cs => cs.yaw, "#00ff53"),
         new("verticalspeed", cs => cs.verticalspeed, "#fefe56"),
         // Mission Planner labels this tile "DistToMAV": the distance from home (or the tracker) to the vehicle
-        new("DistToHome", cs => cs.DistToHome, "#00fffc", "Dist to MAV"),
+        new("DistToHome", cs => cs.DistToHome, "#00fffc", L.N("Dist to MAV")),
     ];
 
     /// <summary>Defaults of the tiles after the first six, when the view shows more.</summary>
