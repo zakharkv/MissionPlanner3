@@ -230,14 +230,13 @@ public sealed partial class FlightDataViewModel : PageViewModel
 
     private void ApplyQuickFilter() => QuickFieldOptions = QuickFilterMatch(_allQuickFields, QuickFilter);
 
-    /// <summary>Case-insensitive match on the label, unit or property name.</summary>
+    /// <summary>The fields that match the filter (<see cref="QuickField.Matches"/>); all of them when it is empty.</summary>
     public static IReadOnlyList<QuickField> QuickFilterMatch(IReadOnlyList<QuickField> fields, string? filter)
     {
         if (string.IsNullOrWhiteSpace(filter))
             return fields;
         var f = filter.Trim();
-        return fields.Where(x => x.Display.Contains(f, StringComparison.OrdinalIgnoreCase) ||
-                                 x.Name.Contains(f, StringComparison.OrdinalIgnoreCase)).ToArray();
+        return fields.Where(x => x.Matches(f)).ToArray();
     }
 
     // ---- Messages tab ------------------------------------------------------------------------
@@ -539,7 +538,7 @@ public sealed partial class FlightDataViewModel : PageViewModel
                 }
 
                 var f = _hudItemFields[i];
-                lines[i] = $"{f.Label} {QuickFormat(v)}{(f.Unit.Length > 0 ? " " + f.Unit : "")}";
+                lines[i] = $"{f.Text} {QuickFormat(v)}{(f.Unit.Length > 0 ? " " + f.Unit : "")}";
             }
 
             if (!lines.SequenceEqual(h.UserLines))

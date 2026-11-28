@@ -24,8 +24,8 @@ public class QuickValueTests
     [TestMethod]
     public void FieldListIsSortedByLabel()
     {
-        var labels = QuickValueCatalog.ListFields().Select(f => f.Label).ToList();
-        var sorted = labels.OrderBy(l => l, StringComparer.OrdinalIgnoreCase).ToList();
+        var labels = QuickValueCatalog.ListFields().Select(f => f.Text).ToList();
+        var sorted = labels.OrderBy(l => l, StringComparer.CurrentCultureIgnoreCase).ToList();
         CollectionAssert.AreEqual(sorted, labels);
     }
 

@@ -49,5 +49,14 @@ namespace MissionPlanner.Attributes
          get { return MissionPlanner.Utilities.L10NU.GetString(_text); }
       }
 
+      /// <summary>
+      /// Gets the text as written, untranslated. <see cref="Text"/> follows the system language;
+      /// the cross-platform app translates this one into its own.
+      /// </summary>
+      public string EnglishText
+      {
+         get { return _text; }
+      }
+
    }
 }

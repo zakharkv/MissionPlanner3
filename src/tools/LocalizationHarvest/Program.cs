@@ -5,6 +5,7 @@
 // 1. Pairs every English .resx entry (ExtLibs/Strings/Strings.resx and the WinForms screens' Foo.resx)
 //    with the same key in its culture siblings (Foo.ru-KZ.resx...) and writes, per language,
 //    src/MissionPlanner.App/Localization/<culture>.json. The "overrides" section of an existing file is kept.
+//    The telemetry names (CurrentState's [DisplayText]) come from ExtLibs/Utilities/Resources/strings_*.txt.
 // 2. Finds the app's UI strings ({l:Tr} in XAML, L.Tr/L.Format/dialog/menu literals in C#), prints how
 //    many each language translates and writes the gaps to src/MissionPlanner.App/Localization/untranslated.txt.
 
@@ -61,6 +62,13 @@ foreach (var language in LanguageCatalog.Languages.Where(l => l.Code != Language
             var rank = tier * 2 + (string.Equals(t.EnglishPath, stringsResx, StringComparison.Ordinal) ? 0 : 1);
             if (harvest.Add(source, ResxReader.ReadStrings(File.ReadAllText(t.Path)), rank) > 0)
                 files++;
+        }
+
+        // the telemetry names, ranked with the screen files
+        foreach (var (culture, file) in DisplayTextTranslations.Files.Where(f => string.Equals(f.Culture, sources[tier], StringComparison.OrdinalIgnoreCase)))
+        {
+            var names = DisplayTextTranslations.Read(File.ReadAllText(Path.Combine(repo, "ExtLibs", "Utilities", "Resources", file)));
+            harvest.Add(names.Keys.ToDictionary(k => k, k => k, StringComparer.Ordinal), names, tier * 2 + 1);
         }
     }
 
